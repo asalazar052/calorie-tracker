@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { formatDateLabel } from '../../utils/date'
 import type { DailyNutritionSummary, UserGoals } from '../../types/nutrition'
 
@@ -25,9 +26,16 @@ const DashboardSummary = ({
   const calories = summary?.calories ?? 0
   const protein = summary?.protein ?? 0
   const entryCount = summary?.entryCount ?? 0
+  const [displayEntryCount, setDisplayEntryCount] = useState(entryCount)
 
   const calorieGoal = goals?.calories
   const proteinGoal = goals?.protein
+
+  useEffect(() => {
+    if (!isLoading) {
+      setDisplayEntryCount(entryCount)
+    }
+  }, [entryCount, isLoading])
 
   return (
     <section className="rounded-3xl border border-slate-800/80 bg-slate-900/70 p-5 shadow-lg shadow-black/30">
@@ -40,8 +48,12 @@ const DashboardSummary = ({
             {formatDateLabel(dateKey)}
           </h2>
         </div>
-        <div className="text-xs text-slate-400">
-          {isLoading ? 'Loading...' : `${entryCount} entries`}
+        <div
+          className={`text-xs text-slate-400 ${
+            isLoading ? 'opacity-60' : ''
+          }`}
+        >
+          {`${displayEntryCount} entries`}
         </div>
       </div>
 

@@ -52,6 +52,48 @@ const buildSummary = (
   }
 }
 
+const escapeCsvValue = (value: string | number): string => {
+  const stringValue = String(value)
+  if (/[,"\n]/.test(stringValue)) {
+    return `"${stringValue.replace(/"/g, '""')}"`
+  }
+  return stringValue
+}
+
+const buildCsv = (entries: FoodEntry[]): string => {
+  const header = [
+    'dateKey',
+    'mealType',
+    'foodName',
+    'calories',
+    'protein',
+    'carbs',
+    'fat',
+    'quantity',
+    'unit',
+    'loggedAt',
+  ]
+
+  const rows = entries.map((entry) =>
+    [
+      entry.dateKey,
+      entry.mealType,
+      entry.foodName,
+      entry.calories,
+      entry.protein,
+      entry.carbs ?? '',
+      entry.fat ?? '',
+      entry.quantity,
+      entry.unit,
+      entry.loggedAt,
+    ]
+      .map(escapeCsvValue)
+      .join(','),
+  )
+
+  return [header.join(','), ...rows].join('\n')
+}
+
 export const nutritionService = {
   async logManualEntry(input: ManualFoodInput): Promise<FoodEntry> {
     const now = new Date().toISOString()
@@ -84,6 +126,17 @@ export const nutritionService = {
 
   async getEntriesForDate(date: Date): Promise<FoodEntry[]> {
     return nutritionRepository.getEntriesByDate(toDateKey(date))
+  },
+
+  async exportEntriesCsv(): Promise<string> {
+    const entries = await nutritionRepository.getAllEntries()
+    const sorted = [...entries].sort((a, b) => {
+      if (a.dateKey === b.dateKey) {
+        return a.loggedAt.localeCompare(b.loggedAt)
+      }
+      return a.dateKey.localeCompare(b.dateKey)
+    })
+    return buildCsv(sorted)
   },
 
   calculateDailySummary(

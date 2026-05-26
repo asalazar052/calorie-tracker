@@ -56,6 +56,11 @@ const FoodLogForm = () => {
       return
     }
 
+    if (calories <= 0 || protein < 0) {
+      setError('Calories must be greater than zero and protein must be 0+.')
+      return
+    }
+
     if (Number.isNaN(quantity) || quantity <= 0) {
       setError('Quantity must be a positive number.')
       return
@@ -66,6 +71,11 @@ const FoodLogForm = () => {
 
     if (Number.isNaN(carbs ?? 0) || Number.isNaN(fat ?? 0)) {
       setError('Optional carbs or fat values must be numbers.')
+      return
+    }
+
+    if ((carbs ?? 0) < 0 || (fat ?? 0) < 0) {
+      setError('Carbs and fat must be 0 or higher if provided.')
       return
     }
 
@@ -111,7 +121,7 @@ const FoodLogForm = () => {
             <input
               type="number"
               inputMode="decimal"
-              min="0"
+              min="1"
               value={formState.calories}
               onChange={(event) => handleChange('calories', event.target.value)}
               className="h-12 rounded-2xl border border-slate-800 bg-slate-950/70 px-4 text-base text-white outline-none focus:border-emerald-400"
@@ -140,7 +150,7 @@ const FoodLogForm = () => {
             <input
               type="number"
               inputMode="decimal"
-              min="0"
+              min="0.1"
               step="0.1"
               value={formState.quantity}
               onChange={(event) => handleChange('quantity', event.target.value)}

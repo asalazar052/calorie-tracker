@@ -20,6 +20,7 @@ interface NutritionState {
   deleteEntry: (id: string) => Promise<void>
   setSelectedDate: (date: Date) => Promise<void>
   saveGoals: (goals: UserGoalsInput) => Promise<void>
+  exportEntries: () => Promise<string>
 }
 
 // Store orchestrates UI state while delegating persistence and calculations to the service layer.
@@ -79,5 +80,9 @@ export const useNutritionStore = create<NutritionState>((set, get) => ({
   saveGoals: async (input) => {
     const goals = await nutritionService.saveGoals(input)
     set({ goals })
+  },
+
+  exportEntries: async () => {
+    return nutritionService.exportEntriesCsv()
   },
 }))

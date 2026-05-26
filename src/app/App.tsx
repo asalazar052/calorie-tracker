@@ -7,6 +7,7 @@ import FoodLogList from '../features/food-log/FoodLogList'
 import HistoryView from '../features/history/HistoryView'
 import SettingsView from '../features/settings/SettingsView'
 import { useNutritionStore } from '../store/useNutritionStore'
+import { formatLongDate, fromDateKey, getTodayKey } from '../utils/date'
 
 const App = () => {
   const [activeTab, setActiveTab] = useState<AppTab>('today')
@@ -18,6 +19,8 @@ const App = () => {
     isLoading,
     loadDay,
     deleteEntry,
+    saveGoals,
+    exportEntries,
   } = useNutritionStore(
     useShallow((state) => ({
       selectedDate: state.selectedDate,
@@ -27,6 +30,8 @@ const App = () => {
       isLoading: state.isLoading,
       loadDay: state.loadDay,
       deleteEntry: state.deleteEntry,
+      saveGoals: state.saveGoals,
+      exportEntries: state.exportEntries,
     })),
   )
 
@@ -34,14 +39,58 @@ const App = () => {
     void loadDay(new Date())
   }, [loadDay])
 
+  const todayKey = getTodayKey()
+  const isToday = selectedDate === todayKey
+
+  const handlePrevDay = () => {
+    const date = fromDateKey(selectedDate)
+    date.setDate(date.getDate() - 1)
+    void loadDay(date)
+  }
+
+  const handleNextDay = () => {
+    if (isToday) {
+      return
+    }
+
+    const date = fromDateKey(selectedDate)
+    date.setDate(date.getDate() + 1)
+    void loadDay(date)
+  }
+
   return (
     <div className="min-h-screen pb-28">
       <header className="px-5 pt-8">
         <p className="text-xs uppercase tracking-[0.32em] text-emerald-300/70">
           VibeCalorie
         </p>
-        <h1 className="mt-2 text-3xl font-semibold text-white">Today</h1>
-        <p className="mt-1 text-sm text-slate-400">
+        <div className="mt-3 flex items-center justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-semibold text-white">
+              {isToday ? 'Today' : 'Day'}
+            </h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handlePrevDay}
+              className="h-12 w-12 touch-manipulation rounded-full border border-slate-800 bg-slate-900/80 text-base font-semibold text-white transition hover:border-slate-600 active:scale-95"
+              aria-label="Previous day"
+            >
+              ◀
+            </button>
+            <button
+              type="button"
+              onClick={handleNextDay}
+              className="h-12 w-12 touch-manipulation rounded-full border border-slate-800 bg-slate-900/80 text-base font-semibold text-white transition hover:border-slate-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+              aria-label="Next day"
+              disabled={isToday}
+            >
+              ▶
+            </button>
+          </div>
+        </div>
+        <p className="mt-3 text-sm text-slate-400">
           Quick, offline-first logging for iPhone.
         </p>
       </header>
@@ -61,7 +110,14 @@ const App = () => {
         ) : null}
 
         {activeTab === 'history' ? <HistoryView /> : null}
-        {activeTab === 'settings' ? <SettingsView goals={goals} /> : null}
+        {activeTab === 'settings' ? (
+          <SettingsView
+            goals={goals}
+            isLoading={isLoading}
+            onSaveGoals={saveGoals}
+            onExportCsv={exportEntries}
+          />
+        ) : null}
       </main>
 
       <BottomNav activeTab={activeTab} onChange={setActiveTab} />
