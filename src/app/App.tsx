@@ -4,10 +4,11 @@ import BottomNav, { type AppTab } from '../components/common/BottomNav'
 import DashboardSummary from '../features/dashboard/DashboardSummary'
 import FoodLogForm from '../features/food-log/FoodLogForm'
 import FoodLogList from '../features/food-log/FoodLogList'
+import SavedFoods from '../features/food-log/SavedFoods'
 import HistoryView from '../features/history/HistoryView'
 import SettingsView from '../features/settings/SettingsView'
 import { useNutritionStore } from '../store/useNutritionStore'
-import { formatLongDate, fromDateKey, getTodayKey } from '../utils/date'
+import { fromDateKey, getTodayKey } from '../utils/date'
 
 const App = () => {
   const [activeTab, setActiveTab] = useState<AppTab>('today')
@@ -105,6 +106,7 @@ const App = () => {
               dateKey={selectedDate}
             />
             <FoodLogForm />
+            <SavedFoods />
             <FoodLogList entries={entries} onDelete={deleteEntry} />
           </>
         ) : null}

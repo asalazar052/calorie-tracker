@@ -27,6 +27,16 @@ export interface FoodItem {
   updatedAt?: string
 }
 
+export interface FoodItemInput {
+  name: string
+  calories: number
+  protein: number
+  carbs?: number
+  fat?: number
+  defaultQuantity?: number
+  defaultUnit?: UnitType
+}
+
 export interface FoodEntry {
   id: string
   dateKey: string

@@ -1,5 +1,5 @@
 import { db } from '../dexie'
-import type { FoodEntry, UserGoals } from '../../types/nutrition'
+import type { FoodEntry, FoodItem, UserGoals } from '../../types/nutrition'
 
 const DEFAULT_GOALS_ID = 'default'
 
@@ -7,6 +7,24 @@ export const nutritionRepository = {
   async addFoodEntry(entry: FoodEntry): Promise<FoodEntry> {
     await db.foodEntries.add(entry)
     return entry
+  },
+
+  async addFoodItem(item: FoodItem): Promise<FoodItem> {
+    await db.foodItems.add(item)
+    return item
+  },
+
+  async getFoodItems(): Promise<FoodItem[]> {
+    return db.foodItems.toArray()
+  },
+
+  async updateFoodItem(item: FoodItem): Promise<FoodItem> {
+    await db.foodItems.put(item)
+    return item
+  },
+
+  async deleteFoodItem(id: string): Promise<void> {
+    await db.foodItems.delete(id)
   },
 
   async getEntriesByDate(dateKey: string): Promise<FoodEntry[]> {

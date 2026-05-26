@@ -6,7 +6,7 @@ interface BottomNavProps {
 }
 
 const navItems: Array<{ id: AppTab; label: string }> = [
-  { id: 'today', label: 'Today' },
+  { id: 'today', label: 'Log' },
   { id: 'history', label: 'History' },
   { id: 'settings', label: 'Settings' },
 ]
